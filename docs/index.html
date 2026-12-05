@@ -1,18 +1,203 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="description" content="Нет">
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="res/icon.ico">
+<link rel="shortcut icon" href="res/icon.ico">
+<title>Точка входа</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: #ffffff; color: #111827;
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 56px 20px;
+  }
+  .wrap { width: 100%; max-width: 600px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; text-align: center; }
+  .hint { margin: 0 0 24px; color: #6b7280; font-size: 14px; }
 
-        <title>Сайт запривачен</title>
+  form { display: flex; gap: 10px; flex-wrap: wrap; }
+  .field { flex: 1 1 220px; min-width: 0; }
+  input {
+    width: 100%; padding: 12px 14px; font: inherit;
+    border: 1px solid #d1d5db; border-radius: 10px;
+    background: #fff; color: #640c96;
+  }
+  input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+  button {
+    padding: 12px 22px; font: inherit; font-weight: 500;
+    border: 0; border-radius: 10px; background: #111827; color: #fff; cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #1100a8; }
+  button:disabled { opacity: .55; cursor: progress; }
 
-        <link rel="stylesheet" href="style.css">
-        <link rel="icon" href="res/icon.ico">
-        <link rel="shortcut icon" href="res/icon.ico">
-    </head>
-    <body>
-        <div class="background">
-            <h1 class="main-header">Сайт запривачен <span class="supertext">Agame3000</span></h1>
-        </div>
-    </body>
+  #result { margin-top: 0; }
+
+  /* ----- сообщение об ошибке: компактная плашка ----- */
+  .msg {
+    margin-top: 22px; padding: 12px 16px; border-radius: 10px; font-size: 15px;
+    background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+  }
+
+  /* ----- успех: полноценный контентный блок ----- */
+  .content {
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #1f2937;
+    animation: contentIn .25s ease-out;
+  }
+  @keyframes contentIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+  }
+  .content > :first-child { margin-top: 0; }
+  .content > :last-child  { margin-bottom: 0; }
+  .content h2 {
+    font-size: 26px; line-height: 1.25; font-weight: 650;
+    color: #111827; margin: 0 0 16px;
+  }
+  .content h3 {
+    font-size: 19px; line-height: 1.35; font-weight: 600;
+    color: #111827; margin: 32px 0 10px;
+  }
+  .content p { margin: 0 0 16px; }
+  .content ul, .content ol { margin: 0 0 16px; padding-left: 24px; }
+  .content li { margin-bottom: 6px; }
+  .content blockquote {
+    margin: 24px 0; padding: 4px 0 4px 20px;
+    border-left: 3px solid #d1d5db; color: #4b5563;
+  }
+  .content a { color: #2563eb; text-decoration: underline; text-underline-offset: 2px; }
+  .content code {
+    background: #f3f4f6; padding: 2px 6px; border-radius: 6px;
+    font-size: .9em; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .content img {
+    display: block; max-width: 100%; height: auto;
+    border-radius: 12px; margin: 24px 0 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ТРЕБУЕТСЯ КОД</h1>
+  <p class="hint">Введи полученный код и нажми «Подтвердить»</p>
+
+  <form id="form" autocomplete="off">
+    <div class="field">
+      <input id="code" type="password" placeholder="Код" autocomplete="off" spellcheck="false">
+    </div>
+    <button id="submit" type="submit">Подтвердить</button>
+  </form>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const PAYLOAD = {
+  iterations: 200000,
+  salt: "bGVl7zO+GUfsB6dHJx9hkg==",
+  iv: "3UV38YP29Nm4cvYu",
+  data: "dEGumPK6zoMc61WUlg4gSYIDhv7qutq/6Fg6c558Npa37WNjF5iZsYc94a+wnxoanZIzbCskFGRsHuF8PzMVNxrSfFzYpYPgypkpn/xQeW3hfSWKZEirfUO7nNP72amvU0lSZNyiVlmWeQ9DzAvhSZHLfikzehbWuH3S225DZVgY3tllBes8//YWMMi3h+zru08bskkQsoMfyRdst0nne8x0z0mv4QASceYZW41xf+JRu/xJTR8hBdrIVp5RHsM6QMgnsX3/F1woKNvjATCS0B+B/2gcXGvu8ZtA8D0akHWXM7EiNagZaA4y8H2X/7jEbNVdf4yUSI26uAQwWQYj5VbiWK8yMZNAdOPDJMN5QO6NllmlYVKJ7OTH0Djv6KhMHPTVMvGohH/62a4FSdEPD7oXuK4D1G2/FCTnhBTGS/s4UG1Pxj4r2DcYpZTvhoWYB8cpQXcghae8PE6EdeiaKDfTKoM2/DtT5weoDNf/BktJMx1CpGytk9JUofrWtCteqsDmzmQcnIlc/AoWfAEfDEg50V60RDGPaW+EL7b9pE+Kbf34v2JWWN/si1zwdiX4YWKUNENdKLLegHC+sSE9/6TqybgTnstm53RV91ucvyjc38NT"
+};
+
+const b64dec = (str) => Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
+const encoder = new TextEncoder();
+
+async function deriveKey(code, salt, iterations, usage) {
+  const baseKey = await crypto.subtle.importKey(
+    "raw", encoder.encode(code), "PBKDF2", false, ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    [usage]
+  );
+}
+
+const form      = document.getElementById("form");
+const input     = document.getElementById("code");
+const submitBtn = document.getElementById("submit");
+const result    = document.getElementById("result");
+
+function renderError(text) {
+  result.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "msg";
+  box.textContent = text;
+  result.appendChild(box);
+}
+
+function renderSuccess(payload) {
+  result.innerHTML = "";
+
+  const article = document.createElement("article");
+  article.className = "content";
+
+  // Контент создаёт владелец страницы и он зашифрован — innerHTML здесь допустим.
+  if (payload.html) {
+    article.innerHTML = payload.html;
+  } else if (payload.text) {
+    // резервный режим: обычный текст, переносы строк сохраняются
+    String(payload.text).split(/\n{2,}/).forEach((para) => {
+      const p = document.createElement("p");
+      p.textContent = para;
+      article.appendChild(p);
+    });
+  }
+
+  if (payload.image) {
+    const img = document.createElement("img");
+    img.src = payload.image;
+    img.alt = "";
+    article.appendChild(img);
+  }
+
+  result.appendChild(article);
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const code = input.value.trim();
+  if (!code) { renderError("Введите код."); return; }
+
+  if (!window.crypto || !crypto.subtle) {
+    renderError("Ваш браузер не поддерживает Web Crypto. Откройте страницу по HTTPS или на localhost.");
+    return;
+  }
+
+  submitBtn.disabled = true;
+  result.innerHTML = "";
+
+  try {
+    const salt = b64dec(PAYLOAD.salt);
+    const iv   = b64dec(PAYLOAD.iv);
+    const key  = await deriveKey(code, salt, PAYLOAD.iterations, "decrypt");
+
+    // Если код неверный — здесь будет исключение (несовпадение тега аутентификации)
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv }, key, b64dec(PAYLOAD.data)
+    );
+
+    const payload = JSON.parse(new TextDecoder().decode(plainBuf));
+    renderSuccess(payload);
+
+    // мягко подводим взгляд к появившемуся контенту
+    result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } catch (err) {
+    renderError("КОД НЕ РАСПОЗНАН.");
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+</script>
+</body>
 </html>
